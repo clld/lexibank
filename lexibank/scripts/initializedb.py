@@ -17,7 +17,7 @@ from pyclts import CLTS
 from pyclts.models import Sound
 import nameparser
 from clld_ipachart_plugin.util import load_inventories
-from cldfzenodo import API
+from cldfzenodo.api import Api
 
 import lexibank
 from lexibank.models import LexibankLanguage, Concept, LexibankDataset, Form
@@ -37,6 +37,7 @@ def main(args):
     assert args.glottolog and args.concepticon and args.clts
 
     bipa = CLTS(args.clts).bipa
+    zenodo = Api(token_envvar_name='ZENODO_ACCESS_TOKEN')
 
     clics4 = Dataset.from_metadata(pathlib.Path('clics4') / 'cldf' / 'Wordlist-metadata.json')
     cluster = collections.defaultdict(list)
@@ -91,7 +92,7 @@ def main(args):
             assert comps[-2] == 'tree'
             dl_dir = cldf.directory.parent / 'raw' / cid
             if not dl_dir.exists():
-                rec = API.get_record(doi=src['doi'])
+                rec = zenodo.get_record(doi=src['doi'])
                 rec.download(dl_dir)
 
         profiles = collections.defaultdict(dict)

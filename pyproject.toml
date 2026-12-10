@@ -39,11 +39,13 @@ Homepage = "https://github.com/clld/lexibank"
 
 [project.optional-dependencies]
 initdb = [
+    "cldfzenodo>=3.4.0",
     "pyglottolog>=5.0",
     "pyconcepticon",
     "pyclts",
     "clld-glottologfamily-plugin[initdb]",
     "nameparser>=2.0",
+    "matplotlib",
 ]
 dev = [
     "clld[dev]",
