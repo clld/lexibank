@@ -37,7 +37,7 @@ def main(args):
     assert args.glottolog and args.concepticon and args.clts
 
     bipa = CLTS(args.clts).bipa
-    zenodo = Api(token_envvar_name='ZENODO_ACCESS_TOKEN')
+    zenodo_api = Api(token_envvar_name='ZENODO_ACCESS_TOKEN')
 
     clics4 = Dataset.from_metadata(pathlib.Path('clics4') / 'cldf' / 'Wordlist-metadata.json')
     cluster = collections.defaultdict(list)
@@ -92,7 +92,7 @@ def main(args):
             assert comps[-2] == 'tree'
             dl_dir = cldf.directory.parent / 'raw' / cid
             if not dl_dir.exists():
-                rec = zenodo.get_record(doi=src['doi'])
+                rec = zenodo_api.get_record(doi=src['doi'])
                 rec.download(dl_dir)
 
         profiles = collections.defaultdict(dict)
