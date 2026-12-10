@@ -4,8 +4,10 @@
 git clone --branch v2.2.5 --depth 1 https://github.com/lexibank/lexibank-analysed
 git clone --branch v5.3 --depth 1 https://github.com/glottolog/glottolog
 git clone --branch v2.3.1 --depth 1 https://github.com/cldf-clts/clts clts-data
+
 git clone --branch v1.0 --depth 1 https://github.com/clics/clics4
 git clone https://github.com/clld/lexibank
+
 cd lexibank
 pip install -e .[test]
 ```

@@ -15,8 +15,9 @@ from clld_glottologfamily_plugin.util import load_families
 from clldutils.jsonlib import load
 from pyclts import CLTS
 from pyclts.models import Sound
-from nameparser import HumanName
+import nameparser
 from clld_ipachart_plugin.util import load_inventories
+from cldfzenodo import API
 
 import lexibank
 from lexibank.models import LexibankLanguage, Concept, LexibankDataset, Form
@@ -33,11 +34,11 @@ def iter_rows(db, table, query, params=None):
 
 
 def main(args):
-    assert args.glottolog
-    project_dir = args.cldf.directory / '..' / '..'
+    assert args.glottolog and args.concepticon and args.clts
 
-    bipa = CLTS(project_dir / 'clts-data').bipa
-    clics4 = Dataset.from_metadata(project_dir / 'clics4' / 'cldf' / 'Wordlist-metadata.json')
+    bipa = CLTS(args.clts).bipa
+
+    clics4 = Dataset.from_metadata(pathlib.Path('clics4') / 'cldf' / 'Wordlist-metadata.json')
     cluster = collections.defaultdict(list)
     for c in clics4.iter_rows('ParameterTable'):
         if c['CentralConcept']:
@@ -50,7 +51,7 @@ def main(args):
     cluster = rcluster
 
     cldf = args.cldf
-    db = Database(cldf, fname=cldf.directory / '..' / 'lexibank.sqlite')
+    db = Database(cldf, fname='lexibank.sqlite')
     c2con = {}
 
     with transaction.manager:
@@ -71,10 +72,9 @@ def main(args):
 
         zenodo = load(cldf.directory / '..' / '.zenodo.json')
         for i, name in enumerate((c['name'] for c in zenodo['creators']), start=1):
-            n = HumanName(name)
-            c = data.add(common.Contributor, n.last, id=n.last, name=name)
+            n = nameparser.parse(name)
+            c = data.add(common.Contributor, n.family, id=n.family, name=name)
             DBSession.add(common.Editor(contributor=c, dataset=dataset, ord=i))
-
 
         contribs = {
             #ID,Name,Description,Contributor,Citation,Collection_IDs,Glottocodes,Doculects,Concepts,Senses,Forms,Source
@@ -89,20 +89,19 @@ def main(args):
 
             comps = urllib.parse.urlparse(src['github']).path.split('/')
             assert comps[-2] == 'tree'
-            dl_dir = project_dir / 'lexibank-analysed' / 'raw' / cid
+            dl_dir = cldf.directory.parent / 'raw' / cid
             if not dl_dir.exists():
-                os.system(f'gh release download {comps[-1]} -A zip -R {comps[1]}/{comps[2]} -D {dl_dir}')
-                os.system(f'unzip {dl_dir}/*.zip -d {dl_dir}')
-                os.system(f'rm {dl_dir}/*.zip')
+                rec = API.get_record(doi=src['doi'])
+                rec.download(dl_dir)
 
         profiles = collections.defaultdict(dict)
         for row in db.query("select distinct sourcetable_id from formtable_sourcetable"):
             contrib = contribs[row[0].lower()]
             d = cldf.directory / '..' / 'raw' / contrib['ID']
             assert d.exists(), d
-            subdirs = [dd for dd in d.iterdir() if dd.is_dir()]
-            assert len(subdirs) == 1
-            d = subdirs[0]
+            #subdirs = [dd for dd in d.iterdir() if dd.is_dir()]
+            #assert len(subdirs) == 1
+            #d = subdirs[0]
 
             for p in d.joinpath('etc').glob('orthography'):
                 if p.is_dir():
@@ -245,7 +244,7 @@ def main(args):
             strict=False,
             isolates_icon='tcccccc')
         DBSession.add(common.Config(key='bipa_mapping', jsondata=sounds))
-        load_inventories(db, CLTS(project_dir / 'clts-data'), {l.id: l for l in DBSession.query(LexibankLanguage)})
+        load_inventories(db, CLTS(args.clts), {l.id: l for l in DBSession.query(LexibankLanguage)})
 
 
 def prime_cache(args):
