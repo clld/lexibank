@@ -1,4 +1,5 @@
 import os
+import time
 import pathlib
 import itertools
 import collections
@@ -93,6 +94,7 @@ def main(args):
             dl_dir = cldf.directory.parent / 'raw' / cid
             if not dl_dir.exists():
                 rec = zenodo_api.get_record(doi=src['doi'])
+                time.sleep(1)
                 rec.download(dl_dir)
 
         profiles = collections.defaultdict(dict)
