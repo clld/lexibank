@@ -30,6 +30,8 @@ dependencies = [
     "clldmpg>=4.5",
     "clld-glottologfamily-plugin>=5.0",
     "clld-ipachart-plugin",
+    # And just for the colormaps:
+    "matplotlib",
     "sqlalchemy",
     "psycopg",
 ]
@@ -45,7 +47,6 @@ initdb = [
     "pyclts",
     "clld-glottologfamily-plugin[initdb]",
     "nameparser>=2.0",
-    "matplotlib",
 ]
 dev = [
     "clld[dev]",
