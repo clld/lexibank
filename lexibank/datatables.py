@@ -31,9 +31,9 @@ class Words(Values):
 
         if self.parameter:
             query = query \
-                .join(ValueSet.language) \
+                .join(ValueSet.language.of_type(LexibankLanguage)) \
                 .outerjoin(LexibankLanguage.family) \
-                .options(joinedload(Value.valueset).joinedload(ValueSet.language).joinedload(LexibankLanguage.family))
+                .options(joinedload(Value.valueset).joinedload(ValueSet.language.of_type(LexibankLanguage)).joinedload(LexibankLanguage.family))
             return query.filter(ValueSet.parameter_pk == self.parameter.pk)
 
         if self.contribution:
@@ -45,10 +45,10 @@ class Words(Values):
 
         return query \
             .join(ValueSet.parameter)\
-            .join(ValueSet.language).outerjoin(LexibankLanguage.family)\
+            .join(ValueSet.language.of_type(LexibankLanguage)).outerjoin(LexibankLanguage.family)\
             .options(
                 joinedload(Value.valueset).joinedload(ValueSet.parameter),
-                joinedload(Value.valueset).joinedload(ValueSet.language).joinedload(LexibankLanguage.family),
+                joinedload(Value.valueset).joinedload(ValueSet.language.of_type(LexibankLanguage)).joinedload(LexibankLanguage.family),
             )
 
     def col_defs(self):
@@ -59,10 +59,10 @@ class Words(Values):
                 {
                     (vs.language.family.id, vs.language.family.name) for vs in
                     DBSession.query(ValueSet)
-                    .join(ValueSet.language)
+                    .join(ValueSet.language.of_type(LexibankLanguage))
                     .join(LexibankLanguage.family)
                     .filter(ValueSet.parameter==self.parameter)
-                    .options(joinedload(ValueSet.language).joinedload(LexibankLanguage.family))},
+                    .options(joinedload(ValueSet.language.of_type(LexibankLanguage)).joinedload(LexibankLanguage.family))},
                 key=lambda i: i[1])
             return [
                 LinkCol(self, 'form', model_col=Form.name),
