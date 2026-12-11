@@ -14,7 +14,7 @@ class GeoJsonConcept(GeoJsonParameter):
             .filter(ValueSet.parameter == ctx) \
             .options(
                 joinedload(ValueSet.values).joinedload(Value.valueset),
-                joinedload(ValueSet.language).joinedload(LexibankLanguage.family))
+                joinedload(ValueSet.language.of_type(LexibankLanguage)).joinedload(LexibankLanguage.family))
 
 
 class ConceptMap(ParameterMap):
